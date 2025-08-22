@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: resilience4j-demo
+
+# Resilience4j 熔断配置
+resilience4j:
+  circuitbreaker:
+    instances:
+      # 熔断实例名，对应@CircuitBreaker注解的name属性
+      payment:
+        automatic-transition-from-open-to-half-open-enabled: true
+        # 失败率阈值，超过此值将触发熔断
+        failureRateThreshold: 50
+        # 熔断后保持打开状态的时间（毫秒）
+        waitDurationInOpenState: 5s
+        # 半开状态下允许的测试调用数
+        permittedNumberOfCallsInHalfOpenState: 2
+        # 统计失败率的滑动窗口大小
+        slidingWindowSize: 4
+        # 滑动窗口类型：COUNT_BASED(基于调用次数)或TIME_BASED(基于时间)
+        slidingWindowType: COUNT_BASED
+        # 计算失败率的最小调用数
+        minimumNumberOfCalls: 2
+
+        # 需要统计为失败的异常类型
+        recordExceptions:
+          - java.lang.Exception
+          - org.springframework.web.client.HttpServerErrorException
+        #不计入失败的异常类型
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+#management.health.circuitbreakers.enabled: true
+#resilience4j:
+#  circuitbreaker:
+#    configs:
+#      default:
+#        registerHealthIndicator: true
+#        slidingWindowSize: 10
+#        minimumNumberOfCalls: 5
+#        permittedNumberOfCallsInHalfOpenState: 3
+#        automaticTransitionFromOpenToHalfOpenEnabled: true
+#        waitDurationInOpenState: 5s
+#        failureRateThreshold: 50
+#        eventConsumerBufferSize: 10
+#        recordExceptions:
+#          - org.springframework.web.client.HttpServerErrorException
+#          - java.util.concurrent.TimeoutException
+#          - java.io.IOException
+#        ignoreExceptions:
+#    instances:
+#      payment:
+#        baseConfig: default
